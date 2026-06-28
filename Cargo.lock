@@ -185,7 +185,7 @@ dependencies = [
 
 [[package]]
 name = "serde_rc"
-version = "0.1.0-alpha.1"
+version = "0.1.0"
 dependencies = [
  "postcard",
  "serde",
