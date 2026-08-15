@@ -163,13 +163,15 @@ mod adapter;
 
 pub use crate::adapter::SerdeRc;
 
+#[cfg(any(unix, windows))]
+use std::ffi::OsStr;
 use {
     serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error},
     std::{
         any::{Any, TypeId},
         cell::RefCell,
         collections::{HashMap, HashSet},
-        ffi::{CStr, OsStr},
+        ffi::CStr,
         path::Path,
         rc::{self, Rc},
         sync::{self, Arc},
@@ -330,7 +332,11 @@ where
 }
 
 macro_rules! impl_de_unsized {
-    ($rc: ident < $t: ty >) => {
+    (
+        $(#[$attr:meta])*
+        $rc: ident < $t: ty >
+    ) => {
+        $(#[$attr])*
         impl<'de> DeserializeRc<'de> for $rc<$t> {
             fn deserialize_rc<D>(deserializer: D) -> Result<Self, D::Error>
             where
@@ -382,7 +388,10 @@ macro_rules! impl_serde {
 
         impl_de_unsized!($rc<str>);
         impl_de_unsized!($rc<CStr>);
-        impl_de_unsized!($rc<OsStr>);
+        impl_de_unsized!(
+            #[cfg(any(unix, windows))]
+            $rc<OsStr>
+        );
         impl_de_unsized!($rc<Path>);
     };
 }
